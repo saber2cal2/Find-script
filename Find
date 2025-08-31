@@ -1,0 +1,34 @@
+#!/bin/bash
+# smart_find.sh
+# ----------------------------
+# This script will try to find a command or a file.
+# It first uses 'which' to check if the input is a command.
+# If not found as a command, it searches for it as a file.
+#
+# Usage:
+#   ./smart_find.sh <name>
+#
+# Example:
+#   ./smart_find.sh ls       → Finds the 'ls' command in PATH
+#   ./smart_find.sh passwd   → Finds the passwd file in the system
+# ----------------------------
+
+# Check if the user provided an argument
+if [ -z "$1" ]; then
+    echo "Usage: $0 <name>"
+    exit 1
+fi
+
+# First: check if it's a command using 'which'
+cmd=$(which "$1" 2>/dev/null)
+
+if [ -n "$cmd" ]; then
+    echo "✅ Command '$1' found at: $cmd"
+else
+    # If not found as a command, search for it as a file
+    echo "⚠️ '$1' not found as a command."
+    echo "🔍 Searching for '$1' as a file (this may take time)..."
+
+    # Use 'find' to search from root (/) but hide permission errors
+    sudo find / -type f -name "$1" 2>/dev/null
+fi
